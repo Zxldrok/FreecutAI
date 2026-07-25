@@ -91,7 +91,7 @@ function placeItemsWithoutTimelineOverlap(items: TimelineItem[]): TimelineItem[]
 }
 
 export function addItem(item: TimelineItem): void {
-  const [placedItem] = placeItemsWithoutTimelineOverlap([item]);
+  const placedItem = placeItemsWithoutTimelineOverlap([item])[0]!;
 
   execute('ADD_ITEM', () => {
     useItemsStore.getState()._addItem(placedItem);
@@ -840,4 +840,20 @@ export function slideItem(
 
     useTimelineSettingsStore.getState().markDirty();
   }, { id, slideDelta, leftNeighborId, rightNeighborId });
+}
+/** Snap selected items' start to the playhead frame. */
+export function snapSelectedToPlayhead(selectedItemIds: string[], playheadFrame: number): void {
+  if (selectedItemIds.length === 0) return;
+  const items = useItemsStore.getState().items;
+  const updates = selectedItemIds
+    .map((id) => items.find((i) => i.id === id))
+    .filter((item): item is NonNullable<typeof item> => !!item)
+    .map((item) => ({ id: item.id, from: Math.max(0, playheadFrame) }));
+  if (updates.length === 0) return;
+  execute('SNAP_TO_PLAYHEAD', () => {
+    useItemsStore.getState()._moveItems(updates);
+    const movedIds = updates.map((u) => u.id);
+    applyTransitionRepairs(movedIds);
+    useTimelineSettingsStore.getState().markDirty();
+  }, { count: updates.length, playheadFrame });
 }

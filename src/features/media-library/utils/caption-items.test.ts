@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildCaptionTrack,
   buildCaptionTextItems,
   findGeneratedCaptionItemsForClip,
   findReplaceableCaptionItemsForClip,
@@ -145,6 +146,89 @@ describe('caption-items', () => {
 
     const track = findCompatibleCaptionTrack(tracks, items, 30, 90);
     expect(track?.id).toBe('track-2');
+  });
+
+  it('prefers caption tracks above the clip track when requested', () => {
+    const tracks: TimelineTrack[] = [
+      {
+        id: 'track-top',
+        name: 'Track Top',
+        height: 64,
+        locked: false,
+        visible: true,
+        muted: false,
+        solo: false,
+        order: 0,
+        items: [],
+      },
+      {
+        id: 'track-clip',
+        name: 'Track Clip',
+        height: 64,
+        locked: false,
+        visible: true,
+        muted: false,
+        solo: false,
+        order: 1,
+        items: [],
+      },
+      {
+        id: 'track-bottom',
+        name: 'Track Bottom',
+        height: 64,
+        locked: false,
+        visible: true,
+        muted: false,
+        solo: false,
+        order: 2,
+        items: [],
+      },
+    ];
+    const items: TimelineItem[] = [
+      {
+        id: 'clip-1',
+        type: 'video',
+        trackId: 'track-clip',
+        from: 0,
+        durationInFrames: 300,
+        label: 'Clip',
+        src: 'blob:test',
+      },
+    ];
+
+    const track = findCompatibleCaptionTrack(tracks, items, 30, 90, {
+      maxTrackOrderExclusive: 1,
+    });
+    expect(track?.id).toBe('track-top');
+  });
+
+  it('creates a new caption track above all existing tracks', () => {
+    const track = buildCaptionTrack([
+      {
+        id: 'track-1',
+        name: 'Track 1',
+        height: 64,
+        locked: false,
+        visible: true,
+        muted: false,
+        solo: false,
+        order: 0,
+        items: [],
+      },
+      {
+        id: 'track-2',
+        name: 'Track 2',
+        height: 64,
+        locked: false,
+        visible: true,
+        muted: false,
+        solo: false,
+        order: 3,
+        items: [],
+      },
+    ]);
+
+    expect(track.order).toBe(-1);
   });
 
   it('returns the overall transcript frame range', () => {

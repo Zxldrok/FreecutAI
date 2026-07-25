@@ -138,7 +138,9 @@ export const EDITOR_LAYOUT_CSS_VARS = getEditorLayoutCssVars();
 
 export function clampEditorSidebarWidth(
   width: number,
-  layoutOrPreset: EditorLayout | EditorDensityPresetName = EDITOR_LAYOUT
+  layoutOrPreset:
+    | Pick<EditorLayout, 'sidebarMinWidth' | 'sidebarMaxWidth'>
+    | EditorDensityPresetName = EDITOR_LAYOUT
 ): number {
   const layout = typeof layoutOrPreset === 'string'
     ? getEditorLayout(layoutOrPreset)

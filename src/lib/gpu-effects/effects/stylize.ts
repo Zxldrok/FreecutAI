@@ -1165,11 +1165,11 @@ fn ditherFragment(input: VertexOutput) -> @location(0) vec4f {
     h,
     p.offsetX as number ?? 0,
     p.offsetY as number ?? 0,
-    DITHER_PATTERN_MAP[p.pattern as string] ?? DITHER_PATTERN_MAP.bayer4,
-    DITHER_MODE_MAP[p.mode as string] ?? DITHER_MODE_MAP.image,
-    DITHER_STYLE_MAP[p.style as string] ?? DITHER_STYLE_MAP.threshold,
-    DITHER_SHAPE_MAP[p.shape as string] ?? DITHER_SHAPE_MAP.square,
-    DITHER_PALETTE_MAP[p.palette as string] ?? DITHER_PALETTE_MAP.gameboy,
+    DITHER_PATTERN_MAP[p.pattern as string] ?? DITHER_PATTERN_MAP.bayer4 ?? 0,
+    DITHER_MODE_MAP[p.mode as string] ?? DITHER_MODE_MAP.image ?? 0,
+    DITHER_STYLE_MAP[p.style as string] ?? DITHER_STYLE_MAP.threshold ?? 0,
+    DITHER_SHAPE_MAP[p.shape as string] ?? DITHER_SHAPE_MAP.square ?? 0,
+    DITHER_PALETTE_MAP[p.palette as string] ?? DITHER_PALETTE_MAP.gameboy ?? 0,
   ]),
 };
 

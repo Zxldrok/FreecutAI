@@ -299,7 +299,7 @@ export function resolveTransitionWindowsForItems<TItem extends TimelineItem>(
   transitions: Transition[],
   items: TItem[],
 ): ResolvedTransitionWindow<TItem>[] {
-  return resolveTransitionWindows(transitions, buildItemIdMap(items));
+  return resolveTransitionWindows<TItem>(transitions, buildItemIdMap(items));
 }
 
 export function buildFrameRenderTasks<TTransition>({

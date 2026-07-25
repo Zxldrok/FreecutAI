@@ -1,105 +1,98 @@
 /**
- * UI shortcuts: S (snap toggle), Z (zoom to fit), Shift+Z (zoom to 100%), Undo/Redo.
+ * UI shortcuts: S (snap toggle), Z (zoom to fit), Shift+Z (zoom to 100%),
+ * Alt+Z (zoom to selection), Ctrl+Alt+C/V (copy/paste effects), Undo/Redo.
  */
 
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useTimelineStore } from '../../stores/timeline-store';
 import { useZoomStore, getZoomTo100Handler } from '../../stores/zoom-store';
 import { usePlaybackStore } from '@/shared/state/playback';
+import { useSelectionStore } from '@/shared/state/selection';
 import { HOTKEYS, HOTKEY_OPTIONS } from '@/config/hotkeys';
+import { copyEffectsFromItem, pasteEffectsToItems } from '../../stores/actions/effect-actions';
+import { toast } from 'sonner';
 import type { TimelineShortcutCallbacks } from '../use-timeline-shortcuts';
 
 export function useUIShortcuts(callbacks: TimelineShortcutCallbacks) {
   const toggleSnap = useTimelineStore((s) => s.toggleSnap);
 
-  // History: Cmd/Ctrl+Z - Undo
-  useHotkeys(
-    HOTKEYS.UNDO,
-    (event) => {
-      event.preventDefault();
-      useTimelineStore.temporal.getState().undo();
-      if (callbacks.onUndo) {
-        callbacks.onUndo();
-      }
-    },
-    {
-      ...HOTKEY_OPTIONS,
-      enableOnFormTags: true,
-    },
-    [callbacks]
-  );
+  useHotkeys(HOTKEYS.UNDO, (e) => {
+    e.preventDefault();
+    useTimelineStore.temporal.getState().undo();
+    callbacks.onUndo?.();
+  }, { ...HOTKEY_OPTIONS, enableOnFormTags: true }, [callbacks]);
 
-  // History: Cmd/Ctrl+Shift+Z - Redo
-  useHotkeys(
-    HOTKEYS.REDO,
-    (event) => {
-      event.preventDefault();
-      useTimelineStore.temporal.getState().redo();
-      if (callbacks.onRedo) {
-        callbacks.onRedo();
-      }
-    },
-    {
-      ...HOTKEY_OPTIONS,
-      enableOnFormTags: true,
-    },
-    [callbacks]
-  );
+  useHotkeys(HOTKEYS.REDO, (e) => {
+    e.preventDefault();
+    useTimelineStore.temporal.getState().redo();
+    callbacks.onRedo?.();
+  }, { ...HOTKEY_OPTIONS, enableOnFormTags: true }, [callbacks]);
 
-  // UI: S - Toggle Snap
-  useHotkeys(
-    HOTKEYS.TOGGLE_SNAP,
-    (event) => {
-      event.preventDefault();
-      toggleSnap();
-    },
-    HOTKEY_OPTIONS,
-    [toggleSnap]
-  );
+  useHotkeys(HOTKEYS.TOGGLE_SNAP, (e) => {
+    e.preventDefault();
+    toggleSnap();
+  }, HOTKEY_OPTIONS, [toggleSnap]);
 
-  // Zoom: Z - Zoom to Fit
-  useHotkeys(
-    HOTKEYS.ZOOM_TO_FIT,
-    (event) => {
-      event.preventDefault();
-      if (callbacks.onZoomToFit) {
-        callbacks.onZoomToFit();
-        return;
-      }
-      const container = document.querySelector('.timeline-container');
-      if (!container) return;
 
-      const fps = useTimelineStore.getState().fps;
-      const items = useTimelineStore.getState().items;
-      const containerWidth = container.clientWidth;
+  // Z — Zoom to fit all content
+  useHotkeys(HOTKEYS.ZOOM_TO_FIT, (e) => {
+    e.preventDefault();
+    if (callbacks.onZoomToFit) { callbacks.onZoomToFit(); return; }
+    const container = document.querySelector('.timeline-container') as HTMLElement | null;
+    if (!container) return;
+    const fps = useTimelineStore.getState().fps;
+    const items = useTimelineStore.getState().items;
+    const contentDuration = Math.max(10, items.reduce((max, item) => {
+      return Math.max(max, (item.from + item.durationInFrames) / fps);
+    }, 0));
+    useZoomStore.getState().zoomToFit(container.clientWidth, contentDuration);
+    container.scrollLeft = 0;
+  }, HOTKEY_OPTIONS, [callbacks]);
 
-      const contentDuration = Math.max(10, items.reduce((max, item) => {
-        const itemEnd = (item.from + item.durationInFrames) / fps;
-        return Math.max(max, itemEnd);
-      }, 0));
+  // Shift+Z — Zoom to 100% at playhead
+  useHotkeys(HOTKEYS.ZOOM_TO_100, (e) => {
+    e.preventDefault();
+    const { currentFrame, previewFrame } = usePlaybackStore.getState();
+    const handler = getZoomTo100Handler();
+    handler?.(previewFrame ?? currentFrame);
+  }, HOTKEY_OPTIONS, []);
 
-      useZoomStore.getState().zoomToFit(containerWidth, contentDuration);
+  // Alt+Z — Zoom to selection
+  useHotkeys(HOTKEYS.ZOOM_TO_SELECTION, (e) => {
+    e.preventDefault();
+    const selectedIds = useSelectionStore.getState().selectedItemIds;
+    if (selectedIds.length === 0) return;
+    const items = useTimelineStore.getState().items;
+    const fps = useTimelineStore.getState().fps;
+    const sel = items.filter((i) => selectedIds.includes(i.id));
+    if (sel.length === 0) return;
+    const minFrame = Math.min(...sel.map((i) => i.from));
+    const maxFrame = Math.max(...sel.map((i) => i.from + i.durationInFrames));
+    const durationSec = Math.max(1, (maxFrame - minFrame) / fps);
+    const container = document.querySelector('.timeline-container') as HTMLElement | null;
+    if (!container) return;
+    useZoomStore.getState().zoomToFit(container.clientWidth * 0.8, durationSec);
+    const pps = useZoomStore.getState().pixelsPerSecond;
+    container.scrollLeft = Math.max(0, (minFrame / fps) * pps - 40);
+  }, HOTKEY_OPTIONS, []);
 
-      (container as HTMLElement).scrollLeft = 0;
-    },
-    HOTKEY_OPTIONS,
-    [callbacks]
-  );
 
-  // Zoom: Shift+Z - Zoom to 100% centered on cursor (or playhead if cursor not on timeline)
-  useHotkeys(
-    HOTKEYS.ZOOM_TO_100,
-    (event) => {
-      event.preventDefault();
-      const { currentFrame, previewFrame } = usePlaybackStore.getState();
-      const targetFrame = previewFrame ?? currentFrame;
+  // Ctrl+Alt+C — Copy effects from first selected clip
+  useHotkeys(HOTKEYS.COPY_EFFECTS, (e) => {
+    e.preventDefault();
+    const selectedIds = useSelectionStore.getState().selectedItemIds;
+    if (selectedIds.length === 0) return;
+    const ok = copyEffectsFromItem(selectedIds[0]!);
+    if (ok) toast.success('Effects copied');
+    else toast.info('No effects on selected clip');
+  }, HOTKEY_OPTIONS, []);
 
-      const handler = getZoomTo100Handler();
-      if (handler) {
-        handler(targetFrame);
-      }
-    },
-    HOTKEY_OPTIONS,
-    []
-  );
+  // Ctrl+Alt+V — Paste effects to all selected clips
+  useHotkeys(HOTKEYS.PASTE_EFFECTS, (e) => {
+    e.preventDefault();
+    const selectedIds = useSelectionStore.getState().selectedItemIds;
+    if (selectedIds.length === 0) return;
+    pasteEffectsToItems([...selectedIds]);
+    toast.success(`Effects pasted to ${selectedIds.length} clip${selectedIds.length > 1 ? 's' : ''}`);
+  }, HOTKEY_OPTIONS, []);
 }

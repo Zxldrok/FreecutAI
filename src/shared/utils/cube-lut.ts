@@ -496,7 +496,7 @@ class CubeLutGpuProcessor {
     const lut = this.ensureLutTexture(cubeText, parsed);
     if (!lut) return false;
 
-    const sourceCanvas = ctx.canvas as unknown as CanvasImageSource | undefined;
+    const sourceCanvas = ctx.canvas as unknown as HTMLCanvasElement | OffscreenCanvas | undefined;
     if (!sourceCanvas) return false;
 
     const gl = this.gl;

@@ -93,7 +93,8 @@ export class Bridge {
       this.callbacks.onProgress({ stage: 'decoding', progress: 0 });
 
       const arrayBuffer = await file.arrayBuffer();
-      const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
+      const AudioContextClass = window.AudioContext
+        ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioContextClass) {
         throw new Error('AudioContext is not available in this browser');
       }

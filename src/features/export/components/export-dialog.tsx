@@ -53,13 +53,20 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function buildResolutionOption(width: number, height: number, label: string) {
+  return {
+    value: `${width}x${height}`,
+    label,
+  };
+}
+
 /**
  * Generate resolution options based on project dimensions.
  */
 function getResolutionOptions(projectWidth: number, projectHeight: number) {
   const scales = [1, 0.666, 0.5];
 
-  return scales.map((scale) => {
+  const scaledOptions = scales.map((scale) => {
     const w = Math.round(projectWidth * scale);
     const h = Math.round(projectHeight * scale);
     const width = w % 2 === 0 ? w : w + 1;
@@ -70,8 +77,21 @@ function getResolutionOptions(projectWidth: number, projectHeight: number) {
         ? `Same as project (${width}×${height})`
         : `${Math.min(width, height)}p (${width}×${height})`;
 
-    return { value: `${width}x${height}`, label };
+    const normalizedLabel = label.replace('Ã—', 'x').replace('×', 'x');
+    return buildResolutionOption(width, height, normalizedLabel);
   });
+
+  const uniqueOptions = new Map<string, { value: string; label: string }>();
+  for (const option of [
+    buildResolutionOption(1080, 1920, 'Format vertical TikTok (1080x1920)'),
+    ...scaledOptions,
+  ]) {
+    if (!uniqueOptions.has(option.value)) {
+      uniqueOptions.set(option.value, option);
+    }
+  }
+
+  return [...uniqueOptions.values()];
 }
 
 export function ExportDialog({ open, onClose }: ExportDialogProps) {
@@ -196,6 +216,16 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
       renderWholeProject,
     };
     await startExport(extendedSettings);
+  };
+
+  const applyTikTokPreset = () => {
+    setExportMode('video');
+    setVideoContainer('mp4');
+    setSettings({
+      codec: 'h264',
+      quality: 'high',
+      resolution: { width: 1080, height: 1920 },
+    });
   };
 
   // Reset when dialog closes
@@ -422,6 +452,20 @@ export function ExportDialog({ open, onClose }: ExportDialogProps) {
             {exportMode === 'video' && (
               <>
                 <div className="space-y-4">
+                  <div className="rounded-lg border border-border bg-muted/20 p-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="text-sm font-medium">Préréglage TikTok</div>
+                        <div className="text-xs text-muted-foreground">
+                          MP4, H.264, haute qualité, export vertical 1080x1920.
+                        </div>
+                      </div>
+                      <Button type="button" variant="outline" size="sm" onClick={applyTikTokPreset}>
+                        Appliquer le préréglage TikTok
+                      </Button>
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="container">Format</Label>
                     <Select

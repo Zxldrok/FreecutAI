@@ -1211,7 +1211,7 @@ export const DopesheetEditor = memo(function DopesheetEditor({
 
       if (dragState.started) {
         const previewFrames = appliedDragPreviewFramesRef.current;
-        if (previewFrames) {
+        if (previewFrames && onKeyframeMove) {
           for (const selectedId of dragState.selectedKeyframeIds) {
             const nextFrame = previewFrames[selectedId];
             if (nextFrame === undefined) continue;

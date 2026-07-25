@@ -10,10 +10,12 @@ import type {
 
 // Some third-party browser libs assume `window` exists.
 // In dedicated workers, alias it to `globalThis` to avoid runtime crashes.
-type WorkerGlobalWithWindow = typeof globalThis & { window?: typeof globalThis };
-const workerGlobal = globalThis as WorkerGlobalWithWindow;
+interface WorkerGlobalWithWindow {
+  window?: unknown;
+}
+const workerGlobal = globalThis as unknown as WorkerGlobalWithWindow;
 if (typeof workerGlobal.window === 'undefined') {
-  workerGlobal.window = workerGlobal;
+  workerGlobal.window = globalThis;
 }
 
 const log = createLogger('ExportRenderWorker');

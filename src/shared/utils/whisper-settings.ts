@@ -58,7 +58,7 @@ export function getWhisperQuantizationOption(
   value: MediaTranscriptQuantization | undefined,
 ) {
   return WHISPER_QUANTIZATION_OPTIONS.find((option) => option.value === value)
-    ?? WHISPER_QUANTIZATION_OPTIONS[0];
+    ?? WHISPER_QUANTIZATION_OPTIONS[0]!;
 }
 
 const WHISPER_LANGUAGE_NAMES = {

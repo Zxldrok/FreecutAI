@@ -28,6 +28,7 @@ import {
   DEFAULT_WHISPER_QUANTIZATION,
   normalizeWhisperLanguage,
 } from '@/shared/utils/whisper-settings';
+import type { MediaTranscriptSegment } from '@/types/storage';
 
 const logger = createLogger('MediaTranscriptionService');
 const DEFAULT_MODEL: MediaTranscriptModel = DEFAULT_WHISPER_MODEL;
@@ -37,6 +38,9 @@ type CaptionableClip = AudioItem | VideoItem;
 interface InsertTranscriptAsCaptionsOptions {
   clipIds?: readonly string[];
   replaceExisting?: boolean;
+  transcriptOverride?: {
+    segments: readonly MediaTranscriptSegment[];
+  };
 }
 
 interface InsertTranscriptAsCaptionsResult {
@@ -121,7 +125,7 @@ class MediaTranscriptionService {
     mediaId: string,
     options: InsertTranscriptAsCaptionsOptions = {},
   ): Promise<InsertTranscriptAsCaptionsResult> {
-    const transcript = await getTranscript(mediaId);
+    const transcript = options.transcriptOverride ?? await getTranscript(mediaId);
     if (!transcript) {
       throw new Error('No transcript found for this media item');
     }
@@ -155,11 +159,13 @@ class MediaTranscriptionService {
       const existingGeneratedCaptions = options.replaceExisting
         ? findReplaceableCaptionItemsForClip(timeline.items, clip)
         : [];
+      const clipTrackOrder = newTracks.find((track) => track.id === clip.trackId)?.order;
       const preferredTrackId = this.resolvePreferredCaptionTrackId(
         newTracks,
         plannedItems,
         existingGeneratedCaptions,
         clipRange,
+        clipTrackOrder,
       );
 
       let targetTrack = preferredTrackId
@@ -168,6 +174,9 @@ class MediaTranscriptionService {
             newTracks,
             plannedItems,
             [{ startFrame: clipRange.startFrame, endFrame: clipRange.endFrame }],
+            {
+              maxTrackOrderExclusive: clipTrackOrder,
+            },
           );
 
       if (!targetTrack) {
@@ -272,6 +281,7 @@ class MediaTranscriptionService {
     items: readonly TimelineItem[],
     existingCaptions: ReadonlyArray<{ trackId: string }>,
     range: { startFrame: number; endFrame: number },
+    clipTrackOrder?: number,
   ): string | null {
     const trackIds = [...new Set(existingCaptions.map((item) => item.trackId))];
     if (trackIds.length !== 1) {
@@ -280,6 +290,10 @@ class MediaTranscriptionService {
 
     const preferredTrack = tracks.find((track) => track.id === trackIds[0]);
     if (!preferredTrack || preferredTrack.visible === false || preferredTrack.locked || preferredTrack.isGroup) {
+      return null;
+    }
+
+    if (clipTrackOrder !== undefined && preferredTrack.order >= clipTrackOrder) {
       return null;
     }
 

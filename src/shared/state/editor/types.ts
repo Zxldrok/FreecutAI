@@ -1,5 +1,7 @@
 export type ClipInspectorTab = 'transform' | 'effects' | 'media';
 
+import type { EditorLayout } from '@/shared/ui/editor-layout';
+
 export interface EditorState {
   activePanel: 'media' | 'effects' | 'properties' | null;
   leftSidebarOpen: boolean;
@@ -23,11 +25,7 @@ export interface EditorActions {
   setClipInspectorTab: (tab: ClipInspectorTab) => void;
   setSidebarWidth: (width: number) => void;
   setRightSidebarWidth: (width: number) => void;
-  syncSidebarLayout: (layout: {
-    sidebarDefaultWidth: number;
-    sidebarMinWidth: number;
-    sidebarMaxWidth: number;
-  }) => void;
+  syncSidebarLayout: (layout: Pick<EditorLayout, 'sidebarDefaultWidth' | 'sidebarMinWidth' | 'sidebarMaxWidth'>) => void;
   setTimelineHeight: (height: number) => void;
   setSourcePreviewMediaId: (mediaId: string | null) => void;
   setColorScopesOpen: (open: boolean) => void;

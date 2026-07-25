@@ -197,11 +197,21 @@ export function findCompatibleCaptionTrack(
   items: readonly TimelineItem[],
   startFrame: number,
   endFrame: number,
+  options?: {
+    maxTrackOrderExclusive?: number;
+  },
 ): TimelineTrack | null {
   const sortedTracks = [...tracks].sort((a, b) => a.order - b.order);
 
   for (const track of sortedTracks) {
     if (track.visible === false || track.locked || track.isGroup) {
+      continue;
+    }
+
+    if (
+      options?.maxTrackOrderExclusive !== undefined
+      && track.order >= options.maxTrackOrderExclusive
+    ) {
       continue;
     }
 
@@ -225,12 +235,22 @@ export function findCompatibleCaptionTrack(
 export function findCompatibleCaptionTrackForRanges(
   tracks: readonly TimelineTrack[],
   items: readonly TimelineItem[],
-  ranges: readonly Array<{ startFrame: number; endFrame: number }>,
+  ranges: ReadonlyArray<{ startFrame: number; endFrame: number }>,
+  options?: {
+    maxTrackOrderExclusive?: number;
+  },
 ): TimelineTrack | null {
   const sortedTracks = [...tracks].sort((a, b) => a.order - b.order);
 
   for (const track of sortedTracks) {
     if (track.visible === false || track.locked || track.isGroup) {
+      continue;
+    }
+
+    if (
+      options?.maxTrackOrderExclusive !== undefined
+      && track.order >= options.maxTrackOrderExclusive
+    ) {
       continue;
     }
 
@@ -254,7 +274,7 @@ export function findCompatibleCaptionTrackForRanges(
 }
 
 export function buildCaptionTrack(tracks: readonly TimelineTrack[]): TimelineTrack {
-  const maxOrder = tracks.reduce((highest, track) => Math.max(highest, track.order), -1);
+  const minOrder = tracks.reduce((lowest, track) => Math.min(lowest, track.order), 0);
   return {
     id: `track-captions-${Date.now()}`,
     name: 'Captions',
@@ -263,7 +283,7 @@ export function buildCaptionTrack(tracks: readonly TimelineTrack[]): TimelineTra
     visible: true,
     muted: false,
     solo: false,
-    order: maxOrder + 1,
+    order: minOrder - 1,
     items: [],
   };
 }

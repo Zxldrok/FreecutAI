@@ -19,6 +19,17 @@ export {
   sourceToTimelineFrames,
 } from '../utils/source-calculations';
 export { initTransitionChainSubscription } from '../stores/transition-chain-store';
+export {
+  autoCutItems,
+  normalizeAudioItems,
+  processTikTokAutoEdit,
+  rateStretchItem,
+  splitItem,
+  type AutoCutOptions,
+  type TikTokAutoEditOptions,
+  type TikTokAutoEditProgress,
+  type TikTokAutoEditResult,
+} from '../stores/timeline-actions';
 
 export const importGifFrameCache = async () => ({ gifFrameCache });
 export const importFilmstripCache = async () => ({ filmstripCache });

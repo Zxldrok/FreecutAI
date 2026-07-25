@@ -565,7 +565,7 @@ export const ValueGraphEditor = memo(function ValueGraphEditor({
 
   // Custom background click that respects scrubbing state
   const handleGraphBackgroundClick = useCallback(
-    (event: React.MouseEvent) => {
+    (event: React.MouseEvent<SVGElement>) => {
       // Don't deselect if we just finished scrubbing
       if (isScrrubbingRef.current) return;
       handleBackgroundClick(event);

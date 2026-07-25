@@ -1,5 +1,6 @@
 import { useMemo, useCallback } from 'react';
 import type { TimelineItem } from '@/types/timeline';
+import type { ResolvedTransform } from '@/types/transform';
 import type { GizmoHandle, Transform, CoordinateParams } from '../types/gizmo';
 import { useGizmoStore } from '../stores/gizmo-store';
 import { useAnimatedTransform } from '@/features/preview/deps/keyframes';
@@ -61,13 +62,13 @@ export function TransformGizmo({
       height: animatedTransform.height,
       rotation: animatedTransform.rotation,
       opacity: animatedTransform.opacity,
-      cornerRadius: animatedTransform.cornerRadius,
+      cornerRadius: animatedTransform.cornerRadius ?? 0,
     };
 
     if (item.type === 'text') {
       baseTransform = expandTextTransformForPreview(
         item,
-        baseTransform,
+        baseTransform as ResolvedTransform,
         itemPreview?.properties
       );
     }
