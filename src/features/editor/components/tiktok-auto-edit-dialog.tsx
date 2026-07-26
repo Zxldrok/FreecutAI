@@ -17,24 +17,24 @@ import {
   processTikTokAutoEdit,
   type TikTokAutoEditOptions,
   type TikTokAutoEditProgress,
-} from '@/features/editor/deps/timeline-contract';
+} from '@/features/editor/deps/timeline-services-contract';
 import {
   getAllPlatformPresets,
   type PlatformId,
   type PlatformPreset,
-} from '@/features/timeline/services/platform-preset-service';
+} from '@/features/editor/deps/timeline-services-contract';
 import {
   VISUAL_PRESETS,
   type VisualPresetId,
-} from '@/features/timeline/services/tiktok-auto-edit-service';
+} from '@/features/editor/deps/timeline-services-contract';
 import {
   getAllTemplates,
   saveTemplate,
   deleteTemplate,
   type AutoEditTemplate,
-} from '@/features/timeline/services/auto-edit-template-service';
-import type { CaptionAnimationStyle } from '@/features/timeline/services/caption-animation-service';
-import type { TranslationLanguage } from '@/features/timeline/services/caption-translation-service';
+} from '@/features/editor/deps/timeline-services-contract';
+import type { CaptionAnimationStyle } from '@/features/editor/deps/timeline-services-contract';
+import type { TranslationLanguage } from '@/features/editor/deps/timeline-services-contract';
 
 interface TikTokAutoEditDialogProps {
   open: boolean;

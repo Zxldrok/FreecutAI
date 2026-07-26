@@ -2,7 +2,7 @@ import type { VlmChatMessage } from './vlm-client';
 import type { SampledFrame, MediaInfo } from './frame-sampler';
 import type { AiDirectorConfig, AiDirectorInput, AiDirectorPreset } from '../types';
 import { AI_DIRECTOR_PRESETS } from '../types';
-import { useItemsStore } from '@/features/timeline/stores/items-store';
+import { useItemsStore } from '@/features/ai-director/deps/timeline-stores-contract';
 import { createLogger } from '@/shared/logging/logger';
 
 const log = createLogger('AiDirector:PromptBuilder');
@@ -81,10 +81,13 @@ CRITICAL RULES for clip distribution:
 - You MUST use ALL available media clips (each mediaIndex at least once)
 - Items on the main track MUST be placed sequentially: item[0].startFrame=0, item[1].startFrame=item[0].startFrame+item[0].durationInFrames, etc.
 - The total timeline should span the full duration of available media
-- sourceStart and sourceEnd are in frames. Use sourceEnd equal to the full media duration in frames unless trimming
-- Do NOT put all clips at startFrame=0. Distribute them one after another across the timeline
+- sourceStart and sourceEnd are in frames. Use sourceStart/sourceEnd to select portions of each clip. The total duration of all items on the main track should roughly equal the sum of the durations of all provided media clips.
+- startFrame: the position on the timeline where this item starts (in frames, relative to timeline start). Items should be placed sequentially, one after another.
+- sourceStart/sourceEnd: the portion of the source media to use (in frames). Distribute across the entire source clip.
+- Each item MUST have sourceStart=0 and sourceEnd equal to the full media duration in frames, unless you want a specific portion.
+- Do NOT put all clips at startFrame=0. Distribute them one after another across the timeline.
 - Each clip's durationInFrames should use most of the source media's duration
-- Transitions overlap between adjacent clips (the right clip's startFrame should account for the transition overlap)
+- Transitions overlap between adjacent clips (the right clip's startFrame should account for the transition overlap).
 
 Other rules:
 - mediaIndex corresponds to the order of images provided (0 = first image, 1 = second, etc.)

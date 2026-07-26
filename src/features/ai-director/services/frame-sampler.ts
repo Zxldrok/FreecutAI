@@ -1,6 +1,6 @@
 import { createLogger } from '@/shared/logging/logger';
-import { mediaLibraryService } from '@/features/timeline/deps/media-library-service';
-import { useMediaLibraryStore } from '@/features/media-library/stores/media-library-store';
+import { mediaLibraryService } from '@/features/ai-director/deps/timeline-media-library-contract';
+import { useMediaLibraryStore } from '@/features/ai-director/deps/media-library-stores-contract';
 import type { MediaMetadata } from '@/types/storage';
 
 const log = createLogger('AiDirector:FrameSampler');

@@ -5,8 +5,8 @@ import { sampleFramesFromMedia } from '../services/frame-sampler';
 import { buildAiDirectorMessages } from '../services/prompt-builder';
 import { parseAiDirectorPlan, validatePlan } from '../services/plan-parser';
 import { executeAiDirectorPlan } from '../services/plan-executor';
-import { useItemsStore } from '@/features/timeline/stores/items-store';
-import { useTimelineSettingsStore } from '@/features/timeline/stores/timeline-settings-store';
+import { useItemsStore } from '@/features/ai-director/deps/timeline-stores-contract';
+import { useTimelineSettingsStore } from '@/features/ai-director/deps/timeline-stores-contract';
 import { createLogger } from '@/shared/logging/logger';
 import { toast } from 'sonner';
 

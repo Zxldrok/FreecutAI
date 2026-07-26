@@ -19,7 +19,7 @@ import { UnsavedChangesDialog } from './unsaved-changes-dialog';
 import { AutoCutDialog } from './auto-cut-dialog';
 import { SpeedRampDialog } from './speed-ramp-dialog';
 import { TikTokAutoEditDialog } from './tiktok-auto-edit-dialog';
-import { AiDirectorDialog } from '@/features/ai-director/components/ai-director-dialog';
+import { AiDirectorDialog } from '@/features/editor/deps/ai-director-contract';
 import { EDITOR_LAYOUT_CSS_VALUES } from '@/shared/ui/editor-layout';
 import {
   normalizeAudioItems,
